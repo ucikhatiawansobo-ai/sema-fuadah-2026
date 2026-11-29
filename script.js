@@ -9,41 +9,6 @@ enterButton.addEventListener("click", () => {
     introScreen.classList.add("hidden");
 });
 
-
-enterButton.addEventListener("click", () => {
-    introScreen.classList.add("hidden");
-
-    backgroundMusic.play()
-        .then(() => {
-            musicLabel.textContent = "Matikan Musik";
-            musicButton.setAttribute("aria-label", "Matikan musik");
-        })
-        .catch(() => {
-            musicLabel.textContent = "Putar Musik";
-        });
-});
-
-// ==============================
-// TOMBOL MUSIK
-// ==============================
-
-musicButton.addEventListener("click", () => {
-    if (backgroundMusic.paused) {
-        backgroundMusic.play()
-            .then(() => {
-                musicLabel.textContent = "Matikan Musik";
-                musicButton.setAttribute("aria-label", "Matikan musik");
-            })
-            .catch(() => {
-                musicLabel.textContent = "Musik Tidak Tersedia";
-            });
-    } else {
-        backgroundMusic.pause();
-        musicLabel.textContent = "Putar Musik";
-        musicButton.setAttribute("aria-label", "Putar musik");
-    }
-});
-
 // ==============================
 // NAVIGASI HP
 // ==============================
@@ -194,5 +159,27 @@ document.querySelectorAll("img").forEach(img => {
     img.addEventListener("error", () => {
         img.style.visibility = "hidden";
         img.parentElement.classList.add("image-unavailable");
+    });
+});// ==============================
+// PENGUMUMAN (BUKA DETAIL)
+// ==============================
+
+const announcementItems = document.querySelectorAll(".announcement-item[data-title]");
+
+function openAnnouncement(item) {
+    modalTitle.textContent = item.dataset.title;
+    modalDescription.textContent = item.dataset.description;
+    newsModal.classList.add("show");
+    document.body.style.overflow = "hidden";
+}
+
+announcementItems.forEach(item => {
+    item.addEventListener("click", () => openAnnouncement(item));
+
+    item.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openAnnouncement(item);
+        }
     });
 });

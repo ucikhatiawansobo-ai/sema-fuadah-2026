@@ -1502,4 +1502,20 @@ button {
         right: 15px;
         bottom: 15px;
     }
+}/* Pengumuman bisa diklik */
+.announcement-item[data-title] {
+    cursor: pointer;
+}
+
+.announcement-item[data-title]:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.announcement-more {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
 }
