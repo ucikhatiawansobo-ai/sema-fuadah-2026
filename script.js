@@ -5,9 +5,11 @@
 const introScreen = document.getElementById("introScreen");
 const enterButton = document.getElementById("enterButton");
 
-enterButton.addEventListener("click", () => {
-    introScreen.classList.add("hidden");
-});
+if (introScreen && enterButton) {
+    enterButton.addEventListener("click", () => {
+        introScreen.classList.add("hidden");
+    });
+}
 
 // ==============================
 // NAVIGASI HP
@@ -16,30 +18,32 @@ enterButton.addEventListener("click", () => {
 const menuToggle = document.getElementById("menuToggle");
 const navigation = document.getElementById("navigation");
 
-menuToggle.addEventListener("click", () => {
-    navigation.classList.toggle("active");
+function closeNavigation() {
+    if (!navigation || !menuToggle) return;
 
-    menuToggle.textContent =
-        navigation.classList.contains("active") ? "×" : "☰";
+    navigation.classList.remove("active");
+    menuToggle.textContent = "☰";
+    menuToggle.setAttribute("aria-label", "Buka navigasi");
+}
 
-    menuToggle.setAttribute(
-        "aria-label",
-        navigation.classList.contains("active") ? "Tutup navigasi" : "Buka navigasi"
-    );
-});
+if (menuToggle && navigation) {
+    menuToggle.addEventListener("click", () => {
+        const isActive = navigation.classList.toggle("active");
 
-const navLinks = document.querySelectorAll(".navigation a");
-
-navLinks.forEach(link => {
-    link.addEventListener("click", () => {
-        navigation.classList.remove("active");
-        menuToggle.textContent = "☰";
-        menuToggle.setAttribute("aria-label", "Buka navigasi");
+        menuToggle.textContent = isActive ? "×" : "☰";
+        menuToggle.setAttribute(
+            "aria-label",
+            isActive ? "Tutup navigasi" : "Buka navigasi"
+        );
     });
-});
+
+    document.querySelectorAll(".navigation a").forEach(link => {
+        link.addEventListener("click", closeNavigation);
+    });
+}
 
 // ==============================
-// PENCARIAN BERITA DAN FILTER
+// PENCARIAN DAN FILTER BERITA
 // ==============================
 
 const newsSearch = document.getElementById("newsSearch");
@@ -48,17 +52,18 @@ const newsCards = document.querySelectorAll(".news-card");
 const emptyMessage = document.getElementById("emptyMessage");
 
 function filterNews() {
+    if (!newsSearch || !newsFilter || !emptyMessage) return;
+
     const keyword = newsSearch.value.toLowerCase().trim();
     const category = newsFilter.value;
     let visibleCount = 0;
 
     newsCards.forEach(card => {
         const text = card.textContent.toLowerCase();
-        const cardCategory = card.dataset.category;
+        const cardCategory = card.dataset.category || "";
 
         const matchesKeyword = text.includes(keyword);
-        const matchesCategory =
-            category === "semua" || cardCategory === category;
+        const matchesCategory = category === "semua" || cardCategory === category;
 
         if (matchesKeyword && matchesCategory) {
             card.style.display = "";
@@ -68,45 +73,94 @@ function filterNews() {
         }
     });
 
-    emptyMessage.style.display =
-        visibleCount === 0 ? "block" : "none";
+    emptyMessage.style.display = visibleCount === 0 ? "block" : "none";
 }
 
-newsSearch.addEventListener("input", filterNews);
-newsFilter.addEventListener("change", filterNews);
+if (newsSearch && newsFilter) {
+    newsSearch.addEventListener("input", filterNews);
+    newsFilter.addEventListener("change", filterNews);
+}
 
 // ==============================
-// MODAL BERITA
+// MODAL BERITA DAN PENGUMUMAN
 // ==============================
 
 const newsModal = document.getElementById("newsModal");
 const modalTitle = document.getElementById("modalTitle");
 const modalDescription = document.getElementById("modalDescription");
+const modalImage = document.getElementById("modalImage");
 const closeNewsModal = document.getElementById("closeNewsModal");
 
-const readMoreButtons = document.querySelectorAll(".read-more");
+function openInformation(title, description, image = "") {
+    if (!newsModal || !modalTitle || !modalDescription) return;
 
-readMoreButtons.forEach(button => {
+    modalTitle.textContent = title || "Informasi";
+    modalDescription.textContent = description || "";
+
+    if (modalImage) {
+        if (image) {
+            modalImage.src = image;
+            modalImage.alt = title || "Gambar informasi";
+            modalImage.classList.remove("hidden");
+        } else {
+            modalImage.src = "";
+            modalImage.classList.add("hidden");
+        }
+    }
+
+    newsModal.classList.add("show");
+    document.body.style.overflow = "hidden";
+}
+
+function closeNews() {
+    if (!newsModal) return;
+
+    newsModal.classList.remove("show");
+
+    if (modalImage) {
+        modalImage.src = "";
+        modalImage.classList.add("hidden");
+    }
+
+    if (!imageModal || !imageModal.classList.contains("show")) {
+        document.body.style.overflow = "";
+    }
+}
+
+if (closeNewsModal) {
+    closeNewsModal.addEventListener("click", closeNews);
+}
+
+if (newsModal) {
+    newsModal.addEventListener("click", event => {
+        if (event.target === newsModal) {
+            closeNews();
+        }
+    });
+}
+
+// Tombol Baca Selengkapnya pada berita
+document.querySelectorAll(".read-more").forEach(button => {
     button.addEventListener("click", () => {
-        modalTitle.textContent = button.dataset.title;
-        modalDescription.textContent = button.dataset.description;
-
-        newsModal.classList.add("show");
-        document.body.style.overflow = "hidden";
+        openInformation(
+            button.dataset.title,
+            button.dataset.description,
+            button.dataset.image || ""
+        );
     });
 });
 
-function closeNews() {
-    newsModal.classList.remove("show");
-    document.body.style.overflow = "";
-}
+// Pengumuman dan program kerja
+document.querySelectorAll("[data-title][data-description]").forEach(item => {
+    if (item.classList.contains("read-more")) return;
 
-closeNewsModal.addEventListener("click", closeNews);
-
-newsModal.addEventListener("click", event => {
-    if (event.target === newsModal) {
-        closeNews();
-    }
+    item.addEventListener("click", () => {
+        openInformation(
+            item.dataset.title,
+            item.dataset.description,
+            item.dataset.image || ""
+        );
+    });
 });
 
 // ==============================
@@ -118,36 +172,102 @@ const imageModal = document.getElementById("imageModal");
 const expandedImage = document.getElementById("expandedImage");
 const closeImageModal = document.getElementById("closeImageModal");
 
+function closeImage() {
+    if (!imageModal) return;
+
+    imageModal.classList.remove("show");
+
+    if (expandedImage) {
+        expandedImage.src = "";
+    }
+
+    if (!newsModal || !newsModal.classList.contains("show")) {
+        document.body.style.overflow = "";
+    }
+}
+
 galleryItems.forEach(item => {
     item.addEventListener("click", () => {
-        expandedImage.src = item.dataset.image;
+        const imageSource = item.dataset.image || item.querySelector("img")?.src || "";
+
+        if (!imageSource || !imageModal || !expandedImage) return;
+
+        expandedImage.src = imageSource;
         imageModal.classList.add("show");
         document.body.style.overflow = "hidden";
     });
 });
 
-function closeImage() {
-    imageModal.classList.remove("show");
-    expandedImage.src = "";
+if (closeImageModal) {
+    closeImageModal.addEventListener("click", closeImage);
+}
+
+if (imageModal) {
+    imageModal.addEventListener("click", event => {
+        if (event.target === imageModal) {
+            closeImage();
+        }
+    });
+}
+
+// ==============================
+// VIDEO DIPERBESAR
+// ==============================
+
+const videoButton = document.getElementById("videoButton");
+const videoModal = document.getElementById("videoModal");
+const expandedVideo = document.getElementById("expandedVideo");
+const closeVideoModal = document.getElementById("closeVideoModal");
+
+function closeVideo() {
+    if (!videoModal) return;
+
+    videoModal.classList.remove("show");
+
+    if (expandedVideo) {
+        expandedVideo.pause();
+    }
+
     document.body.style.overflow = "";
 }
 
-closeImageModal.addEventListener("click", closeImage);
+if (videoButton && videoModal && expandedVideo) {
+    videoButton.addEventListener("click", () => {
+        videoModal.classList.add("show");
+        document.body.style.overflow = "hidden";
+        expandedVideo.play().catch(() => {});
+    });
+}
 
-imageModal.addEventListener("click", event => {
-    if (event.target === imageModal) {
-        closeImage();
-    }
-});
+if (closeVideoModal) {
+    closeVideoModal.addEventListener("click", closeVideo);
+}
+
+if (videoModal) {
+    videoModal.addEventListener("click", event => {
+        if (event.target === videoModal) {
+            closeVideo();
+        }
+    });
+}
 
 // ==============================
 // TUTUP MODAL DENGAN ESCAPE
 // ==============================
 
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
+    if (event.key !== "Escape") return;
+
+    if (newsModal && newsModal.classList.contains("show")) {
         closeNews();
+    }
+
+    if (imageModal && imageModal.classList.contains("show")) {
         closeImage();
+    }
+
+    if (videoModal && videoModal.classList.contains("show")) {
+        closeVideo();
     }
 });
 
@@ -158,28 +278,9 @@ document.addEventListener("keydown", event => {
 document.querySelectorAll("img").forEach(img => {
     img.addEventListener("error", () => {
         img.style.visibility = "hidden";
-        img.parentElement.classList.add("image-unavailable");
-    });
-});// ==============================
-// PENGUMUMAN (BUKA DETAIL)
-// ==============================
 
-const announcementItems = document.querySelectorAll(".announcement-item[data-title]");
-
-function openAnnouncement(item) {
-    modalTitle.textContent = item.dataset.title;
-    modalDescription.textContent = item.dataset.description;
-    newsModal.classList.add("show");
-    document.body.style.overflow = "hidden";
-}
-
-announcementItems.forEach(item => {
-    item.addEventListener("click", () => openAnnouncement(item));
-
-    item.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openAnnouncement(item);
+        if (img.parentElement) {
+            img.parentElement.classList.add("image-unavailable");
         }
     });
 });
